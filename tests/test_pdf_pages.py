@@ -38,6 +38,10 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual(main(["extract", str(self.first), "2-3", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [200, 300])
 
+    def test_extract_accepts_one_page(self):
+        self.assertEqual(main(["extract", str(self.first), "2", "-o", str(self.output)]), 0)
+        self.assertEqual(self.widths(), [200])
+
     def test_out_of_range_creates_no_output(self):
         with redirect_stderr(StringIO()):
             self.assertEqual(main(["extract", str(self.first), "2-4", "-o", str(self.output)]), 1)

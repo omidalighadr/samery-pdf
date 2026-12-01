@@ -17,6 +17,7 @@ Given `first.pdf` with three pages and `second.pdf` with two, `combined.pdf` con
 ```sh
 samery-pdf merge first.pdf second.pdf -o combined.pdf
 samery-pdf extract combined.pdf 2-4 -o excerpt.pdf
+samery-pdf extract combined.pdf 3 -o page-three.pdf
 ```
 
 Merge follows the input order. Page numbers start at 1 and the range includes both ends. Choose an output path that does not exist on a filesystem that supports hard links. The tool imports pages and is intended for page content. Document-level features such as bookmarks and digital signatures are outside its scope.

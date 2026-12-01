@@ -11,12 +11,14 @@ from pypdfium2 import PdfiumError
 
 def page_range(value):
     try:
-        start, end = map(int, value.split("-"))
+        first, separator, last = value.partition("-")
+        start = int(first)
+        end = int(last) if separator else start
         if 1 <= start <= end:
             return start, end
     except ValueError:
         pass
-    raise argparse.ArgumentTypeError("Use a one-based range such as 2-5.")
+    raise argparse.ArgumentTypeError("Use a one-based page number or range such as 2 or 2-5.")
 
 
 def main(argv=None):
