@@ -1,6 +1,5 @@
 """Merge PDFs or extract a range of pages."""
 import argparse
-from contextlib import ExitStack
 from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
@@ -40,21 +39,18 @@ def main(argv=None):
     inputs = args.inputs if args.command == "merge" else [args.input]
     temporary = None
     try:
-        with ExitStack() as stack:
-            result = PdfDocument.new()
-            stack.callback(result.close)
+        with PdfDocument.new() as result:
             for path in inputs:
-                source = PdfDocument(path)
-                stack.callback(source.close)
-                pages = None
-                if args.command == "extract":
-                    pages = []
-                    page_count = len(source)
-                    for start, end in args.pages:
-                        if end > page_count:
-                            raise ValueError(f"Page {end} is outside this {page_count}-page PDF.")
-                        pages.extend(range(start - 1, end))
-                result.import_pages(source, pages=pages)
+                with PdfDocument(path) as source:
+                    pages = None
+                    if args.command == "extract":
+                        pages = []
+                        page_count = len(source)
+                        for start, end in args.pages:
+                            if end > page_count:
+                                raise ValueError(f"Page {end} is outside this {page_count}-page PDF.")
+                            pages.extend(range(start - 1, end))
+                    result.import_pages(source, pages=pages)
             with NamedTemporaryFile(dir=args.output.parent, suffix=".pdf", delete=False) as file:
                 temporary = Path(file.name)
                 result.save(file)

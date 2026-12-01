@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from contextlib import redirect_stderr
 from io import StringIO
+from unittest.mock import patch
 
 from pypdfium2 import PdfDocument
 
@@ -33,6 +34,23 @@ class PDFPagesTests(unittest.TestCase):
     def test_merge_preserves_input_order(self):
         self.assertEqual(main(["merge", str(self.second), str(self.first), "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [400, 100, 200, 300])
+
+    def test_merge_closes_each_source_before_opening_the_next(self):
+        opened = []
+
+        def open_source(path):
+            if opened:
+                self.assertIsNone(opened[-1].raw)
+            document = PdfDocument(path)
+            opened.append(document)
+            return document
+
+        with patch("pdf_pages.PdfDocument") as pdf:
+            pdf.new.side_effect = PdfDocument.new
+            pdf.side_effect = open_source
+            self.assertEqual(main(["merge", str(self.first), str(self.second), "-o", str(self.output)]), 0)
+        self.assertIsNone(opened[-1].raw)
+        self.assertEqual(self.widths(), [100, 200, 300, 400])
 
     def test_extract_includes_both_endpoints(self):
         self.assertEqual(main(["extract", str(self.first), "2-3", "-o", str(self.output)]), 0)
