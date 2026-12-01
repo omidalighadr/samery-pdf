@@ -42,6 +42,17 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual(main(["extract", str(self.first), "2", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [200])
 
+    def test_extract_preserves_order_and_repeated_pages(self):
+        self.assertEqual(main(["extract", str(self.first), "3,1-2,1", "-o", str(self.output)]), 0)
+        self.assertEqual(self.widths(), [300, 100, 200, 100])
+
+    def test_invalid_page_selection_creates_no_output(self):
+        with redirect_stderr(StringIO()):
+            with self.assertRaises(SystemExit) as error:
+                main(["extract", str(self.first), "1,,3", "-o", str(self.output)])
+        self.assertEqual(error.exception.code, 2)
+        self.assertFalse(self.output.exists())
+
     def test_out_of_range_creates_no_output(self):
         with redirect_stderr(StringIO()):
             self.assertEqual(main(["extract", str(self.first), "2-4", "-o", str(self.output)]), 1)

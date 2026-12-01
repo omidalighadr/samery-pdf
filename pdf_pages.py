@@ -21,14 +21,18 @@ def page_range(value):
     raise argparse.ArgumentTypeError("Use a one-based page number or range such as 2 or 2-5.")
 
 
+def page_selection(value):
+    return [page_range(part) for part in value.split(",")]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     merge = commands.add_parser("merge", help="Combine PDFs in the order given")
     merge.add_argument("inputs", nargs="+", type=Path)
-    extract = commands.add_parser("extract", help="Extract an inclusive page range")
+    extract = commands.add_parser("extract", help="Extract pages and inclusive ranges")
     extract.add_argument("input", type=Path)
-    extract.add_argument("pages", type=page_range)
+    extract.add_argument("pages", type=page_selection)
     for command in (merge, extract):
         command.add_argument("-o", "--output", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -44,10 +48,12 @@ def main(argv=None):
                 stack.callback(source.close)
                 pages = None
                 if args.command == "extract":
-                    start, end = args.pages
-                    if end > len(source):
-                        raise ValueError(f"Page {end} is outside this {len(source)}-page PDF.")
-                    pages = list(range(start - 1, end))
+                    pages = []
+                    page_count = len(source)
+                    for start, end in args.pages:
+                        if end > page_count:
+                            raise ValueError(f"Page {end} is outside this {page_count}-page PDF.")
+                        pages.extend(range(start - 1, end))
                 result.import_pages(source, pages=pages)
             with NamedTemporaryFile(dir=args.output.parent, suffix=".pdf", delete=False) as file:
                 temporary = Path(file.name)

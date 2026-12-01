@@ -1,6 +1,6 @@
 # Samery PDF
 
-A local command-line tool for merging PDFs and extracting consecutive pages.
+A local command-line tool for merging PDFs and extracting selected pages.
 
 Install the released version with Git and Python 3.10 or newer.
 
@@ -18,9 +18,10 @@ Given `first.pdf` with three pages and `second.pdf` with two, `combined.pdf` con
 samery-pdf merge first.pdf second.pdf -o combined.pdf
 samery-pdf extract combined.pdf 2-4 -o excerpt.pdf
 samery-pdf extract combined.pdf 3 -o page-three.pdf
+samery-pdf extract combined.pdf 4,1-2 -o reordered.pdf
 ```
 
-Merge follows the input order. Page numbers start at 1 and the range includes both ends. Choose an output path that does not exist on a filesystem that supports hard links. The tool imports pages and is intended for page content. Document-level features such as bookmarks and digital signatures are outside its scope.
+Merge follows the input order. Page numbers start at 1 and ranges include both ends. Comma-separated selections keep the order and any repeated pages. Choose an output path that does not exist on a filesystem that supports hard links. The tool imports pages and is intended for page content. Document-level features such as bookmarks and digital signatures are outside its scope.
 
 See the [Linux and macOS test runs](https://github.com/omidalighadr/samery-pdf/actions/workflows/tests.yml). Run the tests locally with `python -m unittest discover -s tests -v`.
 
