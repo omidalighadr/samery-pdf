@@ -60,6 +60,13 @@ could not parse the command or selection. Combinations like `3-1` and
 `1,,3` are invalid. An otherwise valid page number outside the input
 document fails during extraction and leaves no new output.
 
+## Verify the output before handing it off
+
+Use the page count to check a merge or selection, then open the result and
+confirm the page order visually. For a merge the counts add up. In a
+selection, count each repeated page again. Open the source PDF itself when
+you need to check document-level signatures, bookmarks, or attachments.
+
 See the [Linux and macOS test runs](https://github.com/omidalighadr/samery-pdf/actions/workflows/tests.yml). Run the tests locally with `python -m unittest discover -s tests -v`.
 
 Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This CLI uses pypdfium2.
