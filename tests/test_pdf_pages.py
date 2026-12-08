@@ -104,6 +104,18 @@ class PDFPagesTests(unittest.TestCase):
             self.assertEqual(main(["merge", str(self.first), "-o", str(self.output)]), 1)
         self.assertEqual(self.output.read_bytes(), b"existing")
 
+    def test_output_created_during_save_is_preserved(self):
+        hardlink = Path.hardlink_to
+
+        def claim_destination(destination, temporary):
+            destination.write_bytes(b"other writer")
+            return hardlink(destination, temporary)
+
+        with redirect_stderr(StringIO()), patch.object(Path, "hardlink_to", claim_destination):
+            self.assertEqual(main(["merge", str(self.first), "-o", str(self.output)]), 1)
+        self.assertEqual(self.output.read_bytes(), b"other writer")
+        self.assertEqual({path.name for path in self.root.iterdir()}, {"first.pdf", "second.pdf", "result.pdf"})
+
     def test_invalid_later_input_keeps_sources_and_creates_no_output(self):
         invalid = self.root / "invalid.pdf"
         invalid.write_bytes(b"not a PDF")
