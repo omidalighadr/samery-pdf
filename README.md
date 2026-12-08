@@ -52,6 +52,14 @@ hard links. The temporary file is created beside the output, and a successful
 write is linked to its final name without replacing a file that appears
 there in the meantime.
 
+## Handle failed commands
+
+Exit 0 means the command completed. Exit 1 means a file operation or page
+import failed. Read the message on standard error. Exit 2 means the CLI
+could not parse the command or selection. Combinations like `3-1` and
+`1,,3` are invalid. An otherwise valid page number outside the input
+document fails during extraction and leaves no new output.
+
 See the [Linux and macOS test runs](https://github.com/omidalighadr/samery-pdf/actions/workflows/tests.yml). Run the tests locally with `python -m unittest discover -s tests -v`.
 
 Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This CLI uses pypdfium2.
