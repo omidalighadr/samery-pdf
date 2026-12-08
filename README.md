@@ -44,6 +44,14 @@ selection as a single argument. For example, extract page 2 and pages 5–7:
 samery-pdf extract "Monthly Report.pdf" 2,5-7 -o "Report Excerpt.pdf"
 ```
 
+## Check output placement
+
+Create the destination directory first and choose an unused filename.
+For example, write to an existing local directory if a shared drive rejects
+hard links. The temporary file is created beside the output, and a successful
+write is linked to its final name without replacing a file that appears
+there in the meantime.
+
 See the [Linux and macOS test runs](https://github.com/omidalighadr/samery-pdf/actions/workflows/tests.yml). Run the tests locally with `python -m unittest discover -s tests -v`.
 
 Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This CLI uses pypdfium2.
