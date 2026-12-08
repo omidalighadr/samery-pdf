@@ -35,6 +35,15 @@ samery-pdf extract combined.pdf 4,1-2 -o reordered.pdf
 
 Merge follows the input order. Page numbers start at 1 and ranges include both ends. Comma-separated selections keep the order and any repeated pages. Choose an output path that does not exist on a filesystem that supports hard links. The tool imports pages and is intended for page content. Document-level features such as bookmarks and digital signatures are outside its scope.
 
+## Quote paths and separate selections
+
+Quote input and output filenames that contain spaces. Pass a comma-separated
+selection as a single argument. For example, extract page 2 and pages 5–7:
+
+```sh
+samery-pdf extract "Monthly Report.pdf" 2,5-7 -o "Report Excerpt.pdf"
+```
+
 See the [Linux and macOS test runs](https://github.com/omidalighadr/samery-pdf/actions/workflows/tests.yml). Run the tests locally with `python -m unittest discover -s tests -v`.
 
 Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This CLI uses pypdfium2.
