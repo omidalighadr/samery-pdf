@@ -91,6 +91,13 @@ class PDFPagesTests(unittest.TestCase):
             self.assertEqual(main(["extract", str(self.first), "2-4", "-o", str(self.output)]), 1)
         self.assertFalse(self.output.exists())
 
+    def test_missing_output_directory_is_detected_before_opening_sources(self):
+        destination = self.root / "missing" / "result.pdf"
+        with redirect_stderr(StringIO()) as errors, patch("pdf_pages.PdfDocument") as pdf:
+            self.assertEqual(main(["merge", str(self.first), "-o", str(destination)]), 1)
+        pdf.new.assert_not_called()
+        self.assertIn("Output directory does not exist", errors.getvalue())
+
     def test_existing_output_is_preserved(self):
         self.output.write_bytes(b"existing")
         with redirect_stderr(StringIO()):

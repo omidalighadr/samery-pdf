@@ -53,6 +53,10 @@ def main(argv=None):
     inputs = args.inputs if args.command == "merge" else [args.input]
     temporary = None
     try:
+        if args.output.exists() or args.output.is_symlink():
+            raise FileExistsError(f"Output already exists: {args.output}")
+        if not args.output.parent.is_dir():
+            raise FileNotFoundError(f"Output directory does not exist: {args.output.parent}")
         with PdfDocument.new() as result:
             for path in inputs:
                 with PdfDocument(path) as source:
