@@ -10,6 +10,18 @@ python -m pip install 'git+https://github.com/omidalighadr/samery-pdf.git@v0.1.0
 
 From a local checkout, run `python -m pip install .`.
 
+## Count pages
+
+The current source on `main` can read a document's page count without making
+an output PDF. Use plain output in a shell or the JSON form in a program:
+
+```sh
+samery-pdf count report.pdf
+samery-pdf count report.pdf --json
+```
+
+For a five-page file, the second command prints `{"pages": 5}`.
+
 ## Example
 
 Given `first.pdf` with three pages and `second.pdf` with two, `combined.pdf` contains five pages and `excerpt.pdf` contains three.
