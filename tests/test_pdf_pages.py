@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from unittest.mock import patch
 
@@ -30,6 +30,21 @@ class PDFPagesTests(unittest.TestCase):
     def widths(self):
         with PdfDocument(self.output) as pdf:
             return [pdf.get_page_size(i)[0] for i in range(len(pdf))]
+
+    def test_count_reports_pages_without_writing_a_pdf(self):
+        for flags, expected in (([], "3\n"), (["--json"], '{"pages": 3}\n')):
+            with self.subTest(flags=flags), redirect_stdout(StringIO()) as output:
+                self.assertEqual(main(["count", str(self.first), *flags]), 0)
+                self.assertEqual(output.getvalue(), expected)
+        self.assertFalse(self.output.exists())
+
+    def test_count_rejects_an_invalid_pdf(self):
+        invalid = self.root / "invalid.pdf"
+        invalid.write_text("invalid PDF")
+        with redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()) as errors:
+            self.assertEqual(main(["count", str(invalid), "--json"]), 1)
+        self.assertEqual(output.getvalue(), "")
+        self.assertIn("Could not read PDF", errors.getvalue())
 
     def test_merge_preserves_input_order(self):
         self.assertEqual(main(["merge", str(self.second), str(self.first), "-o", str(self.output)]), 0)
