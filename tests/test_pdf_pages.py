@@ -71,6 +71,14 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual(main(["extract", str(self.first), "2-3", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [200, 300])
 
+    def test_extract_rejects_zero_and_reversed_ranges_without_opening_the_pdf(self):
+        for pages in ("0", "3-1"):
+            with self.subTest(pages=pages), redirect_stderr(StringIO()):
+                with patch("pdf_pages.PdfDocument") as pdf, self.assertRaises(SystemExit) as error:
+                    main(["extract", str(self.first), pages, "-o", str(self.output)])
+                self.assertEqual(error.exception.code, 2)
+                pdf.new.assert_not_called()
+
     def test_extract_accepts_one_page(self):
         self.assertEqual(main(["extract", str(self.first), "2", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [200])
