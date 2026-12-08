@@ -67,6 +67,16 @@ confirm the page order visually. For a merge the counts add up. In a
 selection, count each repeated page again. Open the source PDF itself when
 you need to check document-level signatures, bookmarks, or attachments.
 
+## Merge with an explicit file order
+
+Pass source files in the exact order you want in the finished PDF. For
+numbered chapters, use leading zeros if you rely on shell wildcard order,
+or list the filenames explicitly. Keep output files outside input globs.
+
+```sh
+samery-pdf merge cover.pdf 01-introduction.pdf 02-chapter.pdf -o book.pdf
+```
+
 See the [Linux and macOS test runs](https://github.com/omidalighadr/samery-pdf/actions/workflows/tests.yml). Run the tests locally with `python -m unittest discover -s tests -v`.
 
 Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This CLI uses pypdfium2.
