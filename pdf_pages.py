@@ -34,19 +34,21 @@ def main(argv=None):
     extract.add_argument("input", type=Path)
     extract.add_argument("pages", type=page_selection)
     count = commands.add_parser("count", help="Print the number of pages in a PDF")
-    count.add_argument("input", type=Path)
+    count.add_argument("inputs", nargs="+", type=Path, help="sum the page counts of one or more PDFs")
     count.add_argument("--json", action="store_true", help="Print a JSON page count")
     for command in (merge, extract):
         command.add_argument("-o", "--output", type=Path, required=True)
     args = parser.parse_args(argv)
 
     if args.command == "count":
-        try:
-            with PdfDocument(args.input) as source:
-                page_count = len(source)
-        except (OSError, PdfiumError, ValueError) as error:
-            print(f"Could not read PDF: {error}", file=sys.stderr)
-            return 1
+        page_count = 0
+        for path in args.inputs:
+            try:
+                with PdfDocument(path) as source:
+                    page_count += len(source)
+            except (OSError, PdfiumError, ValueError) as error:
+                print(f"Could not read PDF {path}: {error}", file=sys.stderr)
+                return 1
         print(json.dumps({"pages": page_count}) if args.json else page_count)
         return 0
 

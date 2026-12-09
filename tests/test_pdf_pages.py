@@ -38,11 +38,16 @@ class PDFPagesTests(unittest.TestCase):
                 self.assertEqual(output.getvalue(), expected)
         self.assertFalse(self.output.exists())
 
+    def test_count_sums_multiple_documents(self):
+        with redirect_stdout(StringIO()) as output:
+            self.assertEqual(main(["count", str(self.first), str(self.second), "--json"]), 0)
+        self.assertEqual(output.getvalue(), '{"pages": 4}\n')
+
     def test_count_rejects_an_invalid_pdf(self):
         invalid = self.root / "invalid.pdf"
         invalid.write_text("invalid PDF")
         with redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()) as errors:
-            self.assertEqual(main(["count", str(invalid), "--json"]), 1)
+            self.assertEqual(main(["count", str(self.first), str(invalid), "--json"]), 1)
         self.assertEqual(output.getvalue(), "")
         self.assertIn("Could not read PDF", errors.getvalue())
 
