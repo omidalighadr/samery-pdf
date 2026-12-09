@@ -13,12 +13,14 @@ def page_range(value):
     try:
         first, separator, last = value.partition("-")
         start = int(first)
-        end = int(last) if separator else start
-        if 1 <= start <= end:
+        end = start
+        if separator:
+            end = int(last) if last.strip() else None
+        if start >= 1 and (end is None or start <= end):
             return start, end
     except ValueError:
         pass
-    raise argparse.ArgumentTypeError("Use a one-based page number or range such as 2 or 2-5.")
+    raise argparse.ArgumentTypeError("Use a one-based page number or range such as 2, 2-5, or 2-.")
 
 
 def page_selection(value):
@@ -67,8 +69,11 @@ def main(argv=None):
                         pages = []
                         page_count = len(source)
                         for start, end in args.pages:
-                            if end > page_count:
-                                raise ValueError(f"Page {end} is outside this {page_count}-page PDF.")
+                            if end is None:
+                                end = page_count
+                            if start > page_count or end > page_count:
+                                outside = start if start > page_count else end
+                                raise ValueError(f"Page {outside} is outside this {page_count}-page PDF.")
                             pages.extend(range(start - 1, end))
                     result.import_pages(source, pages=pages)
             with NamedTemporaryFile(dir=args.output.parent, suffix=".pdf", delete=False) as file:

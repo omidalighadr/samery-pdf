@@ -84,6 +84,16 @@ class PDFPagesTests(unittest.TestCase):
                 self.assertEqual(error.exception.code, 2)
                 pdf.new.assert_not_called()
 
+    def test_extract_can_select_through_the_last_page(self):
+        self.assertEqual(main(["extract", str(self.first), "2-", "-o", str(self.output)]), 0)
+        self.assertEqual(self.widths(), [200, 300])
+
+    def test_open_range_beyond_the_end_creates_no_output(self):
+        with redirect_stderr(StringIO()) as errors:
+            self.assertEqual(main(["extract", str(self.first), "5-", "-o", str(self.output)]), 1)
+        self.assertIn("Page 5", errors.getvalue())
+        self.assertFalse(self.output.exists())
+
     def test_extract_accepts_one_page(self):
         self.assertEqual(main(["extract", str(self.first), "2", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [200])
