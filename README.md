@@ -22,6 +22,13 @@ samery-pdf count report.pdf --json
 
 For a five-page file, the second command prints `{"pages": 5}`.
 
+Pass several inputs to count the pages before merging them. JSON uses the
+same `pages` field for the total. An unreadable input makes the command fail.
+
+```sh
+samery-pdf count first.pdf second.pdf --json
+```
+
 ## Example
 
 Given `first.pdf` with three pages and `second.pdf` with two, `combined.pdf` contains five pages and `excerpt.pdf` contains three.
@@ -34,6 +41,13 @@ samery-pdf extract combined.pdf 4,1-2 -o reordered.pdf
 ```
 
 Merge follows the input order. Page numbers start at 1 and ranges include both ends. Comma-separated selections keep the order and any repeated pages. Choose an output path that does not exist on a filesystem that supports hard links. The tool imports pages and is intended for page content. Document-level features such as bookmarks and digital signatures are outside its scope.
+
+On `main`, an open-ended range selects through the final page. This selects
+page 1 and every page from page 3 onward:
+
+```sh
+samery-pdf extract combined.pdf 1,3- -o without-page-two.pdf
+```
 
 ## Quote paths and separate selections
 
