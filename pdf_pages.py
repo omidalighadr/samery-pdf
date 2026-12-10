@@ -40,20 +40,27 @@ def main(argv=None):
     count = commands.add_parser("count", help="Print the number of pages in a PDF")
     count.add_argument("inputs", nargs="+", type=Path, help="sum the page counts of one or more PDFs")
     count.add_argument("--json", action="store_true", help="Print a JSON page count")
+    count.add_argument("--per-file", action="store_true", help="Include each input count in JSON")
     for command in (merge, extract):
         command.add_argument("-o", "--output", type=Path, required=True)
     args = parser.parse_args(argv)
 
     if args.command == "count":
-        page_count = 0
+        if args.per_file and not args.json:
+            count.error("--per-file requires --json")
+        counts = []
         for path in args.inputs:
             try:
                 with PdfDocument(path) as source:
-                    page_count += len(source)
+                    counts.append({"path": str(path), "pages": len(source)})
             except (OSError, PdfiumError, ValueError) as error:
                 print(f"Could not read PDF {path}: {error}", file=sys.stderr)
                 return 1
-        print(json.dumps({"pages": page_count}) if args.json else page_count)
+        page_count = sum(entry["pages"] for entry in counts)
+        report = {"pages": page_count}
+        if args.per_file:
+            report["files"] = counts
+        print(json.dumps(report) if args.json else page_count)
         return 0
 
     inputs = args.inputs if args.command == "merge" else [args.input]

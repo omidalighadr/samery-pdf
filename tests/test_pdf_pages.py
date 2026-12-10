@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -42,6 +43,17 @@ class PDFPagesTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as output:
             self.assertEqual(main(["count", str(self.first), str(self.second), "--json"]), 0)
         self.assertEqual(output.getvalue(), '{"pages": 4}\n')
+
+    def test_count_reports_each_input_in_argument_order(self):
+        with redirect_stdout(StringIO()) as output:
+            code = main(["count", str(self.second), str(self.first), "--json", "--per-file"])
+        self.assertEqual(code, 0)
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["pages"], 4)
+        self.assertEqual(report["files"], [
+            {"path": str(self.second), "pages": 1},
+            {"path": str(self.first), "pages": 3},
+        ])
 
     def test_count_rejects_an_invalid_pdf(self):
         invalid = self.root / "invalid.pdf"
