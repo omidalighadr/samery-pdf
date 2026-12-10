@@ -29,6 +29,9 @@ same `pages` field for the total. An unreadable input makes the command fail.
 samery-pdf count first.pdf second.pdf --json
 ```
 
+Use `--json --per-file` on `main` to add an ordered `files` array with each
+input path and page count. The top-level `pages` value still gives the total.
+
 ## Example
 
 Given `first.pdf` with three pages and `second.pdf` with two, `combined.pdf` contains five pages and `excerpt.pdf` contains three.
@@ -48,6 +51,9 @@ page 1 and every page from page 3 onward:
 ```sh
 samery-pdf extract combined.pdf 1,3- -o without-page-two.pdf
 ```
+
+Use `last` to select the final page even when the document length is unknown.
+It can be combined with numbered selections, such as `1,last`.
 
 ## Quote paths and separate selections
 
