@@ -10,6 +10,8 @@ from pypdfium2 import PdfiumError
 
 
 def page_range(value):
+    if value.strip().casefold() == "last":
+        return None, None
     try:
         first, separator, last = value.partition("-")
         start = int(first)
@@ -20,7 +22,7 @@ def page_range(value):
             return start, end
     except ValueError:
         pass
-    raise argparse.ArgumentTypeError("Use a one-based page number or range such as 2, 2-5, or 2-.")
+    raise argparse.ArgumentTypeError("Use a one-based page number, a range, or last.")
 
 
 def page_selection(value):
@@ -69,6 +71,10 @@ def main(argv=None):
                         pages = []
                         page_count = len(source)
                         for start, end in args.pages:
+                            if start is None:
+                                if page_count == 0:
+                                    raise ValueError("This PDF has no last page.")
+                                start = page_count
                             if end is None:
                                 end = page_count
                             if start > page_count or end > page_count:

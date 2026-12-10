@@ -94,6 +94,10 @@ class PDFPagesTests(unittest.TestCase):
         self.assertIn("Page 5", errors.getvalue())
         self.assertFalse(self.output.exists())
 
+    def test_extract_selects_the_last_page_alongside_numbered_pages(self):
+        self.assertEqual(main(["extract", str(self.first), "Last,1", "-o", str(self.output)]), 0)
+        self.assertEqual(self.widths(), [300, 100])
+
     def test_extract_accepts_one_page(self):
         self.assertEqual(main(["extract", str(self.first), "2", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [200])
