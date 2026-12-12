@@ -64,6 +64,15 @@ selection as a single argument. For example, extract page 2 and pages 5–7:
 samery-pdf extract "Monthly Report.pdf" 2,5-7 -o "Report Excerpt.pdf"
 ```
 
+### Extract just the first and last pages
+
+Use `first,last` on `main` to extract a cover page and the final page.
+On a one-page input the result contains two copies of that page.
+
+```sh
+samery-pdf extract report.pdf first,last -o cover-and-end.pdf
+```
+
 ## Check output placement
 
 Create the destination directory first and choose an unused filename.
