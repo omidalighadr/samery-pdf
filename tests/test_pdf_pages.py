@@ -55,6 +55,13 @@ class PDFPagesTests(unittest.TestCase):
             {"path": str(self.first), "pages": 3},
         ])
 
+    def test_per_file_counts_require_json_before_opening_inputs(self):
+        with patch("pdf_pages.PdfDocument") as pdf, redirect_stderr(StringIO()):
+            with self.assertRaises(SystemExit) as failure:
+                main(["count", str(self.first), "--per-file"])
+        self.assertEqual(failure.exception.code, 2)
+        pdf.assert_not_called()
+
     def test_count_rejects_an_invalid_pdf(self):
         invalid = self.root / "invalid.pdf"
         invalid.write_text("invalid PDF")
