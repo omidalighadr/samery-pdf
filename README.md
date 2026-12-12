@@ -96,6 +96,16 @@ confirm the page order visually. For a merge the counts add up. In a
 selection, count each repeated page again. Open the source PDF itself when
 you need to check document-level signatures, bookmarks, or attachments.
 
+### Check the total after a merge
+
+Compare the original total with the number of pages in the combined file.
+
+```sh
+expected=$(samery-pdf count part-1.pdf part-2.pdf) || exit 1
+actual=$(samery-pdf count combined.pdf) || exit 1
+test "$expected" -eq "$actual"
+```
+
 ## Merge with an explicit file order
 
 Pass source files in the exact order you want in the finished PDF. For
