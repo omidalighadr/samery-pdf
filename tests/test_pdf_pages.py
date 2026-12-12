@@ -148,6 +148,14 @@ class PDFPagesTests(unittest.TestCase):
             self.assertEqual(main(["merge", str(self.first), "-o", str(self.output)]), 1)
         self.assertEqual(self.output.read_bytes(), b"existing")
 
+    def test_dangling_output_symlink_is_preserved(self):
+        absent = self.root / "absent.pdf"
+        self.output.symlink_to(absent)
+        with redirect_stderr(StringIO()):
+            self.assertEqual(main(["merge", str(self.first), "-o", str(self.output)]), 1)
+        self.assertTrue(self.output.is_symlink())
+        self.assertFalse(absent.exists())
+
     def test_output_created_during_save_is_preserved(self):
         hardlink = Path.hardlink_to
 
