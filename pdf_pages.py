@@ -10,7 +10,10 @@ from pypdfium2 import PdfiumError
 
 
 def page_range(value):
-    if value.strip().casefold() == "last":
+    label = value.strip().casefold()
+    if label == "first":
+        return 1, 1
+    if label == "last":
         return None, None
     try:
         first, separator, last = value.partition("-")
@@ -22,7 +25,7 @@ def page_range(value):
             return start, end
     except ValueError:
         pass
-    raise argparse.ArgumentTypeError("Use a one-based page number, a range, or last.")
+    raise argparse.ArgumentTypeError("Use a one-based page number, a range, first, or last.")
 
 
 def page_selection(value):

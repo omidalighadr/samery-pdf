@@ -110,6 +110,11 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual(main(["extract", str(self.first), "Last,1", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [300, 100])
 
+    def test_extract_selects_first_and_last_by_name(self):
+        result = main(["extract", str(self.first), " Last, FIRST ", "-o", str(self.output)])
+        self.assertEqual(result, 0)
+        self.assertEqual(self.widths(), [300, 100])
+
     def test_extract_accepts_one_page(self):
         self.assertEqual(main(["extract", str(self.first), "2", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [200])
