@@ -191,6 +191,7 @@ class PDFPagesTests(unittest.TestCase):
 
         self.assertEqual(result, 1)
         self.assertIn("Could not write PDF", error.getvalue())
+        self.assertIn(f"Could not read input {invalid}", error.getvalue())
         self.assertFalse(self.output.exists())
         self.assertEqual(self.first.read_bytes(), first_before)
         self.assertEqual(invalid.read_bytes(), b"not a PDF")

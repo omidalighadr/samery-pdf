@@ -78,7 +78,11 @@ def main(argv=None):
             raise FileNotFoundError(f"Output directory does not exist: {args.output.parent}")
         with PdfDocument.new() as result:
             for path in inputs:
-                with PdfDocument(path) as source:
+                try:
+                    source_document = PdfDocument(path)
+                except (OSError, PdfiumError, ValueError) as error:
+                    raise ValueError(f"Could not read input {path}: {error}") from error
+                with source_document as source:
                     pages = None
                     if args.command == "extract":
                         pages = []
