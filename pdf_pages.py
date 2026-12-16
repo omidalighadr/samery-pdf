@@ -11,16 +11,19 @@ from pypdfium2 import PdfiumError
 
 def page_range(value):
     label = value.strip().casefold()
-    if label == "first":
-        return 1, 1
     if label == "last":
         return None, None
     try:
-        first, separator, last = value.partition("-")
-        start = int(first)
+        first, separator, last = (part.strip() for part in label.partition("-"))
+        start = 1 if first == "first" else int(first)
         end = start
         if separator:
-            end = int(last) if last.strip() else None
+            if last in ("", "last"):
+                end = None
+            elif last == "first":
+                end = 1
+            else:
+                end = int(last)
         if start >= 1 and (end is None or start <= end):
             return start, end
     except ValueError:
