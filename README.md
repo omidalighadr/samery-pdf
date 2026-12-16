@@ -116,6 +116,15 @@ actual=$(samery-pdf count combined.pdf) || exit 1
 test "$expected" -eq "$actual"
 ```
 
+### Check a filename that starts with a dash
+
+Prefix the input with `./` so it is read as a filename by the command-line parser.
+
+```bash
+samery-pdf count ./-draft.pdf --json
+samery-pdf merge ./-draft.pdf appendix.pdf -o combined.pdf
+```
+
 ## Merge with an explicit file order
 
 Pass source files in the exact order you want in the finished PDF. For
