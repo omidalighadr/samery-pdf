@@ -73,6 +73,16 @@ On a one-page input the result contains two copies of that page.
 samery-pdf extract report.pdf first,last -o cover-and-end.pdf
 ```
 
+### Use named endpoints in a range
+
+```bash
+samery-pdf extract report.pdf first-3,8-last -o excerpt.pdf
+```
+
+This copies the first three pages, followed by page eight through the end.
+The input must have at least eight pages. Earlier selections are preserved in
+the order you give them.
+
 ## Check output placement
 
 Create the destination directory first and choose an unused filename.
