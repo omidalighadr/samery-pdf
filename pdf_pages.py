@@ -42,7 +42,10 @@ def main(argv=None):
     merge.add_argument("inputs", nargs="+", type=Path)
     extract = commands.add_parser("extract", help="Extract pages and inclusive ranges")
     extract.add_argument("input", type=Path)
-    extract.add_argument("pages", type=page_selection)
+    extract.add_argument(
+        "pages", metavar="PAGES", type=page_selection,
+        help="one-based pages or inclusive ranges separated by commas, such as first,3-5,8-last",
+    )
     count = commands.add_parser("count", help="Print the number of pages in a PDF")
     count.add_argument("inputs", nargs="+", type=Path, help="sum the page counts of one or more PDFs")
     count.add_argument("--json", action="store_true", help="Print a JSON page count")
