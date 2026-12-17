@@ -15,7 +15,7 @@ def page_range(value):
         return None, None
     try:
         first, separator, last = (part.strip() for part in label.partition("-"))
-        start = 1 if first == "first" else int(first)
+        start = 1 if first == "first" or (not first and separator and last) else int(first)
         end = start
         if separator:
             if last in ("", "last"):
