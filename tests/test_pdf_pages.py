@@ -62,6 +62,13 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual(failure.exception.code, 2)
         pdf.assert_not_called()
 
+    def test_count_expectation_reports_observed_total_on_mismatch(self):
+        for expected, code in (("3", 0), ("4", 1)):
+            with self.subTest(expected=expected), redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+                self.assertEqual(main(["count", str(self.first), "--expect-pages", expected, "--json"]), code)
+                self.assertEqual(json.loads(out.getvalue()), {"pages": 3})
+                self.assertEqual(bool(err.getvalue()), bool(code))
+
     def test_count_rejects_an_invalid_pdf(self):
         invalid = self.root / "invalid.pdf"
         invalid.write_text("invalid PDF")

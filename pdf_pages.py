@@ -50,6 +50,7 @@ def main(argv=None):
     count.add_argument("inputs", nargs="+", type=Path, help="sum the page counts of one or more PDFs")
     count.add_argument("--json", action="store_true", help="Print a JSON page count")
     count.add_argument("--per-file", action="store_true", help="Include each input count in JSON")
+    count.add_argument("--expect-pages", type=int, metavar="N", help="Exit 1 if the total differs from N")
     for command in (merge, extract):
         command.add_argument("-o", "--output", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -57,6 +58,8 @@ def main(argv=None):
     if args.command == "count":
         if args.per_file and not args.json:
             count.error("--per-file requires --json")
+        if args.expect_pages is not None and args.expect_pages < 0:
+            count.error("--expect-pages must be zero or greater")
         counts = []
         for path in args.inputs:
             try:
@@ -70,6 +73,9 @@ def main(argv=None):
         if args.per_file:
             report["files"] = counts
         print(json.dumps(report) if args.json else page_count)
+        if args.expect_pages is not None and page_count != args.expect_pages:
+            print(f"Expected {args.expect_pages} pages. Found {page_count}.", file=sys.stderr)
+            return 1
         return 0
 
     inputs = args.inputs if args.command == "merge" else [args.input]
