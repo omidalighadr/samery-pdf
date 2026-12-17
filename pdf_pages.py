@@ -1,6 +1,7 @@
 """Merge PDFs or extract a range of pages."""
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
@@ -111,6 +112,8 @@ def main(argv=None):
             with NamedTemporaryFile(dir=args.output.parent, suffix=".pdf", delete=False) as file:
                 temporary = Path(file.name)
                 result.save(file)
+                file.flush()
+                os.fsync(file.fileno())
         # Link only after writing completes. An existing destination is never replaced.
         args.output.hardlink_to(temporary)
     except (OSError, PdfiumError, ValueError) as error:

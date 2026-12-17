@@ -179,6 +179,12 @@ class PDFPagesTests(unittest.TestCase):
         self.assertTrue(self.output.is_symlink())
         self.assertFalse(absent.exists())
 
+    def test_failed_sync_leaves_no_partial_output(self):
+        with redirect_stderr(StringIO()) as error, patch("pdf_pages.os.fsync", side_effect=OSError("sync failed")):
+            self.assertEqual(main(["merge", str(self.first), "-o", str(self.output)]), 1)
+        self.assertIn("sync failed", error.getvalue())
+        self.assertEqual({path.name for path in self.root.iterdir()}, {"first.pdf", "second.pdf"})
+
     def test_output_created_during_save_is_preserved(self):
         hardlink = Path.hardlink_to
 
