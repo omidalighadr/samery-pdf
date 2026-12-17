@@ -125,6 +125,16 @@ samery-pdf count ./-draft.pdf --json
 samery-pdf merge ./-draft.pdf appendix.pdf -o combined.pdf
 ```
 
+### Check a fixed page count before handing off a PDF
+
+```sh
+samery-pdf extract report.pdf -3 -o opening.pdf
+samery-pdf count opening.pdf --expect-pages 3
+```
+
+The first command copies the opening three pages. The count command prints
+the observed total and exits with status 1 if it differs from three.
+
 ## Merge with an explicit file order
 
 Pass source files in the exact order you want in the finished PDF. For
