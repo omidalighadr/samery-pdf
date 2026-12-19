@@ -11,7 +11,7 @@ from pypdfium2 import PdfiumError
 
 
 def page_range(value):
-    label = value.strip().casefold()
+    label = value.strip().casefold().translate(str.maketrans("–—−", "---"))
     if label == "last":
         return None, None
     try:
@@ -33,7 +33,7 @@ def page_range(value):
 
 
 def page_selection(value):
-    return [page_range(part) for part in value.split(",")]
+    return [page_range(part) for part in value.replace("،", ",").split(",")]
 
 
 def main(argv=None):

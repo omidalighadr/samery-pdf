@@ -64,6 +64,9 @@ selection as a single argument. For example, extract page 2 and pages 5–7:
 samery-pdf extract "Monthly Report.pdf" 2,5-7 -o "Report Excerpt.pdf"
 ```
 
+Selections copied from a document may use Unicode dashes or Persian digits
+and commas. For example, `۳،۱–۲` selects page 3 and then pages 1–2.
+
 ### Extract just the first and last pages
 
 Use `first,last` on `main` to extract a cover page and the final page.
