@@ -206,6 +206,14 @@ class PDFPagesTests(unittest.TestCase):
             self.assertEqual(main(["extract", str(self.first), "1,odd", "--dry-run"]), 0)
         self.assertEqual(json.loads(out.getvalue()), {"pages": 3})
 
+    def test_empty_selection_fails_without_creating_a_pdf(self):
+        for flags in (["-o", str(self.output)], ["--dry-run"]):
+            with self.subTest(flags=flags), redirect_stderr(StringIO()) as err, redirect_stdout(StringIO()) as out:
+                self.assertEqual(main(["extract", str(self.second), "even", *flags]), 1)
+                self.assertIn("selection contains no pages", err.getvalue())
+                self.assertEqual(out.getvalue(), "")
+        self.assertFalse(self.output.exists())
+
     def test_existing_output_is_preserved(self):
         self.output.write_bytes(b"existing")
         with redirect_stderr(StringIO()):

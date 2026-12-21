@@ -132,6 +132,8 @@ def main(argv=None):
                     planned += len(source) if pages is None else len(pages)
                     if result is not None:
                         result.import_pages(source, pages=pages)
+            if planned == 0:
+                raise ValueError("The selection contains no pages.")
             if args.expect_pages is not None and planned != args.expect_pages:
                 raise ValueError(f"Expected {args.expect_pages} output pages. Found {planned}.")
             if args.dry_run:
