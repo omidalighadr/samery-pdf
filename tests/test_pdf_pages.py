@@ -182,6 +182,17 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual(main(["extract", str(self.first), "1,3,1,2", "--reverse", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [200, 100, 300, 100])
 
+    def test_output_page_expectation_is_checked_before_saving(self):
+        for command in (["merge", str(self.first), str(self.second)],
+                        ["extract", str(self.first), "1,2"]):
+            with self.subTest(command=command), redirect_stderr(StringIO()) as errors:
+                self.assertEqual(main([*command, "--expect-pages", "9", "-o", str(self.output)]), 1)
+                self.assertIn("Expected 9 output pages", errors.getvalue())
+                self.assertFalse(self.output.exists())
+        self.assertEqual(main(["extract", str(self.first), "1,2", "--expect-pages", "2",
+                               "-o", str(self.output)]), 0)
+        self.assertEqual(self.widths(), [100, 200])
+
     def test_existing_output_is_preserved(self):
         self.output.write_bytes(b"existing")
         with redirect_stderr(StringIO()):

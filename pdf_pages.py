@@ -57,6 +57,7 @@ def main(argv=None):
     count.add_argument("--expect-pages", type=int, metavar="N", help="Exit 1 if the total differs from N")
     for command in (merge, extract):
         command.add_argument("-o", "--output", type=Path, required=True)
+        command.add_argument("--expect-pages", type=int, metavar="N", help="Require N output pages before saving")
     args = parser.parse_args(argv)
 
     if args.command == "count":
@@ -82,6 +83,8 @@ def main(argv=None):
             return 1
         return 0
 
+    if args.expect_pages is not None and args.expect_pages < 1:
+        parser.error("--expect-pages must be positive for output PDFs")
     inputs = args.inputs if args.command == "merge" else [args.input]
     temporary = None
     try:
@@ -121,6 +124,8 @@ def main(argv=None):
                     if args.command == "extract" and args.reverse:
                         pages.reverse()
                     result.import_pages(source, pages=pages)
+            if args.expect_pages is not None and len(result) != args.expect_pages:
+                raise ValueError(f"Expected {args.expect_pages} output pages. Found {len(result)}.")
             with NamedTemporaryFile(dir=args.output.parent, suffix=".pdf", delete=False) as file:
                 temporary = Path(file.name)
                 result.save(file)
