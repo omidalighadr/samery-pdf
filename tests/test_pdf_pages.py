@@ -226,6 +226,10 @@ class PDFPagesTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.assertEqual({path.name for path in self.root.iterdir()}, {"first.pdf", "second.pdf"})
 
+    def test_extract_accepts_fullwidth_and_ideographic_punctuation(self):
+        self.assertEqual(main(["extract", str(self.first), "３，１－２、２", "-o", str(self.output)]), 0)
+        self.assertEqual(self.widths(), [300, 100, 200, 200])
+
     def test_existing_output_is_preserved(self):
         self.output.write_bytes(b"existing")
         with redirect_stderr(StringIO()):

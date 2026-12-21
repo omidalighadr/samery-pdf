@@ -12,7 +12,7 @@ from pypdfium2 import PdfiumError
 
 
 def page_range(value):
-    label = value.strip().casefold().translate(str.maketrans("–—−", "---"))
+    label = value.strip().casefold().translate(str.maketrans("–—−－", "----"))
     if label in ("all", "odd", "even"):
         return label
     if label == "last":
@@ -36,7 +36,7 @@ def page_range(value):
 
 
 def page_selection(value):
-    return [page_range(part) for part in value.replace("،", ",").split(",")]
+    return [page_range(part) for part in value.translate(str.maketrans("،，、", ",,,")).split(",")]
 
 
 def main(argv=None):
