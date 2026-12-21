@@ -193,6 +193,19 @@ class PDFPagesTests(unittest.TestCase):
                                "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [100, 200])
 
+    def test_dry_run_counts_pages_without_creating_or_touching_an_output(self):
+        self.output.write_bytes(b"existing")
+        with redirect_stdout(StringIO()) as out, patch("pdf_pages.PdfDocument") as pdf:
+            pdf.side_effect = PdfDocument
+            self.assertEqual(main(["merge", str(self.first), str(self.second), "--dry-run",
+                                   "-o", str(self.output)]), 0)
+            pdf.new.assert_not_called()
+        self.assertEqual(json.loads(out.getvalue()), {"pages": 4})
+        self.assertEqual(self.output.read_bytes(), b"existing")
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(main(["extract", str(self.first), "1,odd", "--dry-run"]), 0)
+        self.assertEqual(json.loads(out.getvalue()), {"pages": 3})
+
     def test_existing_output_is_preserved(self):
         self.output.write_bytes(b"existing")
         with redirect_stderr(StringIO()):

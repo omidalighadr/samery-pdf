@@ -1,5 +1,6 @@
 """Merge PDFs or extract a range of pages."""
 import argparse
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -56,7 +57,8 @@ def main(argv=None):
     count.add_argument("--per-file", action="store_true", help="Include each input count in JSON")
     count.add_argument("--expect-pages", type=int, metavar="N", help="Exit 1 if the total differs from N")
     for command in (merge, extract):
-        command.add_argument("-o", "--output", type=Path, required=True)
+        command.add_argument("-o", "--output", type=Path)
+        command.add_argument("--dry-run", action="store_true", help="Print the output page count as JSON without creating a PDF")
         command.add_argument("--expect-pages", type=int, metavar="N", help="Require N output pages before saving")
     args = parser.parse_args(argv)
 
@@ -83,16 +85,20 @@ def main(argv=None):
             return 1
         return 0
 
+    if args.output is None and not args.dry_run:
+        parser.error("--output is required unless --dry-run is selected")
     if args.expect_pages is not None and args.expect_pages < 1:
         parser.error("--expect-pages must be positive for output PDFs")
     inputs = args.inputs if args.command == "merge" else [args.input]
     temporary = None
+    planned = 0
     try:
-        if args.output.exists() or args.output.is_symlink():
-            raise FileExistsError(f"Output already exists: {args.output}")
-        if not args.output.parent.is_dir():
-            raise FileNotFoundError(f"Output directory does not exist: {args.output.parent}")
-        with PdfDocument.new() as result:
+        if not args.dry_run:
+            if args.output.exists() or args.output.is_symlink():
+                raise FileExistsError(f"Output already exists: {args.output}")
+            if not args.output.parent.is_dir():
+                raise FileNotFoundError(f"Output directory does not exist: {args.output.parent}")
+        with (nullcontext(None) if args.dry_run else PdfDocument.new()) as result:
             for path in inputs:
                 try:
                     source_document = PdfDocument(path)
@@ -123,9 +129,14 @@ def main(argv=None):
                             pages.extend(range(start - 1, end))
                     if args.command == "extract" and args.reverse:
                         pages.reverse()
-                    result.import_pages(source, pages=pages)
-            if args.expect_pages is not None and len(result) != args.expect_pages:
-                raise ValueError(f"Expected {args.expect_pages} output pages. Found {len(result)}.")
+                    planned += len(source) if pages is None else len(pages)
+                    if result is not None:
+                        result.import_pages(source, pages=pages)
+            if args.expect_pages is not None and planned != args.expect_pages:
+                raise ValueError(f"Expected {args.expect_pages} output pages. Found {planned}.")
+            if args.dry_run:
+                print(json.dumps({"pages": planned}))
+                return 0
             with NamedTemporaryFile(dir=args.output.parent, suffix=".pdf", delete=False) as file:
                 temporary = Path(file.name)
                 result.save(file)
