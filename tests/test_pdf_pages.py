@@ -178,6 +178,10 @@ class PDFPagesTests(unittest.TestCase):
                 self.assertEqual(self.widths(), expected)
                 self.output.unlink()
 
+    def test_reverse_preserves_repetitions_in_the_selected_pages(self):
+        self.assertEqual(main(["extract", str(self.first), "1,3,1,2", "--reverse", "-o", str(self.output)]), 0)
+        self.assertEqual(self.widths(), [200, 100, 300, 100])
+
     def test_existing_output_is_preserved(self):
         self.output.write_bytes(b"existing")
         with redirect_stderr(StringIO()):

@@ -49,6 +49,7 @@ def main(argv=None):
         "pages", metavar="PAGES", type=page_selection,
         help="one-based pages, ranges, all, odd or even, separated by commas",
     )
+    extract.add_argument("--reverse", action="store_true", help="Reverse the selected page order")
     count = commands.add_parser("count", help="Print the number of pages in a PDF")
     count.add_argument("inputs", nargs="+", type=Path, help="sum the page counts of one or more PDFs")
     count.add_argument("--json", action="store_true", help="Print a JSON page count")
@@ -117,6 +118,8 @@ def main(argv=None):
                                 outside = start if start > page_count else end
                                 raise ValueError(f"Page {outside} is outside this {page_count}-page PDF.")
                             pages.extend(range(start - 1, end))
+                    if args.command == "extract" and args.reverse:
+                        pages.reverse()
                     result.import_pages(source, pages=pages)
             with NamedTemporaryFile(dir=args.output.parent, suffix=".pdf", delete=False) as file:
                 temporary = Path(file.name)
