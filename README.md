@@ -86,6 +86,26 @@ This copies the first three pages, followed by page eight through the end.
 The input must have at least eight pages. Earlier selections are preserved in
 the order you give them.
 
+## Preview and verify selections before saving
+
+On `main`, preview the exact number of output pages without creating a file:
+
+```sh
+samery-pdf extract report.pdf odd,last --dry-run
+samery-pdf merge cover.pdf report.pdf --dry-run
+```
+
+Selectors `all`, `odd` and `even` can be combined with numbered ranges.
+Each selection is evaluated independently, so repeated pages are retained.
+Reverse the resulting order with `--reverse`:
+
+```sh
+samery-pdf extract report.pdf first,last --reverse -o ends.pdf --expect-pages 2
+```
+
+The expected page count is checked before any destination file is published.
+An empty selection, such as `even` for a one-page PDF, fails with exit 1.
+
 ## Check output placement
 
 Create the destination directory first and choose an unused filename.
