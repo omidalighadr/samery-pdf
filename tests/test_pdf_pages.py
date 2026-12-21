@@ -214,6 +214,18 @@ class PDFPagesTests(unittest.TestCase):
                 self.assertEqual(out.getvalue(), "")
         self.assertFalse(self.output.exists())
 
+    def test_failed_output_verification_prevents_publication(self):
+        def open_pdf(path):
+            if Path(path) in (self.first, self.second):
+                return PdfDocument(path)
+            raise ValueError("could not reopen output")
+        with redirect_stderr(StringIO()) as err, patch("pdf_pages.PdfDocument", side_effect=open_pdf) as pdf:
+            pdf.new.side_effect = PdfDocument.new
+            self.assertEqual(main(["merge", str(self.first), "-o", str(self.output)]), 1)
+        self.assertIn("could not reopen output", err.getvalue())
+        self.assertFalse(self.output.exists())
+        self.assertEqual({path.name for path in self.root.iterdir()}, {"first.pdf", "second.pdf"})
+
     def test_existing_output_is_preserved(self):
         self.output.write_bytes(b"existing")
         with redirect_stderr(StringIO()):

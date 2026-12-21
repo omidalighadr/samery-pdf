@@ -144,6 +144,9 @@ def main(argv=None):
                 result.save(file)
                 file.flush()
                 os.fsync(file.fileno())
+        with PdfDocument(temporary) as saved:
+            if len(saved) != planned:
+                raise ValueError(f"Saved PDF has {len(saved)} pages; expected {planned}.")
         # Link only after writing completes. An existing destination is never replaced.
         args.output.hardlink_to(temporary)
     except (OSError, PdfiumError, ValueError) as error:
