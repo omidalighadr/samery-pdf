@@ -170,6 +170,14 @@ class PDFPagesTests(unittest.TestCase):
         pdf.new.assert_not_called()
         self.assertIn("Output directory does not exist", errors.getvalue())
 
+    def test_extract_supports_all_odd_and_even_selectors(self):
+        for selection, expected in (("all", [100, 200, 300]), ("odd,even", [100, 300, 200]),
+                                    ("even,last", [200, 300])):
+            with self.subTest(selection=selection):
+                self.assertEqual(main(["extract", str(self.first), selection, "-o", str(self.output)]), 0)
+                self.assertEqual(self.widths(), expected)
+                self.output.unlink()
+
     def test_existing_output_is_preserved(self):
         self.output.write_bytes(b"existing")
         with redirect_stderr(StringIO()):

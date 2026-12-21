@@ -12,6 +12,8 @@ from pypdfium2 import PdfiumError
 
 def page_range(value):
     label = value.strip().casefold().translate(str.maketrans("–—−", "---"))
+    if label in ("all", "odd", "even"):
+        return label
     if label == "last":
         return None, None
     try:
@@ -45,7 +47,7 @@ def main(argv=None):
     extract.add_argument("input", type=Path)
     extract.add_argument(
         "pages", metavar="PAGES", type=page_selection,
-        help="one-based pages or inclusive ranges separated by commas, such as first,3-5,8-last",
+        help="one-based pages, ranges, all, odd or even, separated by commas",
     )
     count = commands.add_parser("count", help="Print the number of pages in a PDF")
     count.add_argument("inputs", nargs="+", type=Path, help="sum the page counts of one or more PDFs")
@@ -97,7 +99,14 @@ def main(argv=None):
                     if args.command == "extract":
                         pages = []
                         page_count = len(source)
-                        for start, end in args.pages:
+                        for selection in args.pages:
+                            if isinstance(selection, str):
+                                if selection == "all":
+                                    pages.extend(range(page_count))
+                                else:
+                                    pages.extend(range(0 if selection == "odd" else 1, page_count, 2))
+                                continue
+                            start, end = selection
                             if start is None:
                                 if page_count == 0:
                                     raise ValueError("This PDF has no last page.")
