@@ -110,6 +110,14 @@ class PDFPagesTests(unittest.TestCase):
                 self.assertEqual(error.exception.code, 2)
                 pdf.new.assert_not_called()
 
+    def test_extract_rejects_underscores_in_page_numbers_before_opening_inputs(self):
+        for pages in ("1_2", "1-2_0", "first-1_0"):
+            with self.subTest(pages=pages), redirect_stderr(StringIO()):
+                with patch("pdf_pages.PdfDocument") as pdf, self.assertRaises(SystemExit) as error:
+                    main(["extract", str(self.first), pages, "--dry-run"])
+                self.assertEqual(error.exception.code, 2)
+                pdf.assert_not_called()
+
     def test_extract_can_select_through_the_last_page(self):
         self.assertEqual(main(["extract", str(self.first), "2-", "-o", str(self.output)]), 0)
         self.assertEqual(self.widths(), [200, 300])

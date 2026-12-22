@@ -11,6 +11,13 @@ from pypdfium2 import PdfDocument
 from pypdfium2 import PdfiumError
 
 
+def _page_number(value):
+    # int() also accepts underscore-separated literals, which are ambiguous in a page selection.
+    if not value.removeprefix("+").isdecimal():
+        raise ValueError("Invalid page number")
+    return int(value)
+
+
 def page_range(value):
     label = value.strip().casefold().translate(str.maketrans("–—−－", "----"))
     if label in ("all", "odd", "even"):
@@ -19,7 +26,7 @@ def page_range(value):
         return None, None
     try:
         first, separator, last = (part.strip() for part in label.partition("-"))
-        start = 1 if first == "first" or (not first and separator and last) else int(first)
+        start = 1 if first == "first" or (not first and separator and last) else _page_number(first)
         end = start
         if separator:
             if last in ("", "last"):
@@ -27,7 +34,7 @@ def page_range(value):
             elif last == "first":
                 end = 1
             else:
-                end = int(last)
+                end = _page_number(last)
         if start >= 1 and (end is None or start <= end):
             return start, end
     except ValueError:
