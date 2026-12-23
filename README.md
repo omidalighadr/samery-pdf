@@ -66,6 +66,9 @@ samery-pdf extract "Monthly Report.pdf" 2,5-7 -o "Report Excerpt.pdf"
 
 Selections copied from a document may use Unicode dashes or Persian digits
 and commas. For example, `۳،۱–۲` selects page 3 and then pages 1–2.
+Use commas between selections and a dash for ranges. Underscores inside
+page numbers are invalid: write `1,2` for pages 1 and 2, or `12` for page 12.
+An input such as `1_2` exits with status 2 before opening the PDF.
 
 ### Extract just the first and last pages
 
