@@ -174,3 +174,7 @@ samery-pdf merge cover.pdf 01-introduction.pdf 02-chapter.pdf -o book.pdf
 See the [Linux and macOS test runs](https://github.com/omidalighadr/samery-pdf/actions/workflows/tests.yml). Run the tests locally with `python -m unittest discover -s tests -v`.
 
 Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This CLI uses pypdfium2.
+
+## Practical workflows
+
+- [Restore a reversed scan](docs/scan-order.md)
