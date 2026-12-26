@@ -179,3 +179,4 @@ Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This C
 
 - [Restore a reversed scan](docs/scan-order.md)
 - [Separate odd and even pages](docs/odd-even.md)
+- [Move a misplaced cover to the front](docs/move-cover.md)
