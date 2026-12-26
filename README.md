@@ -181,3 +181,4 @@ Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This C
 - [Separate odd and even pages](docs/odd-even.md)
 - [Move a misplaced cover to the front](docs/move-cover.md)
 - [Check a merge before writing](docs/merge-preview.md)
+- [Create a page-count inventory](docs/inventory.md)
