@@ -228,3 +228,16 @@ samery-pdf extract report.pdf --dry-run --show-pages -- -2,4
 
 This previews pages 1, 2 and 4 in that order. The input must have at least
 four pages.
+
+### Check whether a scan was reordered correctly
+
+For a four-page scan whose even-numbered pages should follow the odd pages,
+preview the selection before creating a document:
+
+```sh
+samery-pdf extract scan.pdf odd,even --dry-run --show-pages --expect-pages 4
+samery-pdf extract scan.pdf odd,even --expect-pages 4 -o reordered.pdf
+```
+
+The preview lists `[1, 3, 2, 4]`. Compare that list with your intended
+page order before running the second command.
