@@ -206,3 +206,7 @@ identify the document responsible for an unexpected total.
 Use `samery-pdf count report.pdf --expect-pages 10 --quiet` in a script
 that needs an exit status only. A mismatch still reports an error on
 standard error.
+
+`last-last` and `last-` both select the last page. Named endpoints
+are resolved using the input document length, so a resolved backwards
+range fails without saving an output.

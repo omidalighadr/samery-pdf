@@ -26,7 +26,10 @@ def page_range(value):
         return None, None
     try:
         first, separator, last = (part.strip() for part in label.partition("-"))
-        start = 1 if first == "first" or (not first and separator and last) else _page_number(first)
+        if first == "last":
+            start = None
+        else:
+            start = 1 if first == "first" or (not first and separator and last) else _page_number(first)
         end = start
         if separator:
             if last in ("", "last"):
@@ -35,7 +38,7 @@ def page_range(value):
                 end = 1
             else:
                 end = _page_number(last)
-        if start >= 1 and (end is None or start <= end):
+        if start is None or (start >= 1 and (end is None or start <= end)):
             return start, end
     except ValueError:
         pass
@@ -147,6 +150,8 @@ def main(argv=None):
                             if start > page_count or end > page_count:
                                 outside = start if start > page_count else end
                                 raise ValueError(f"Page {outside} is outside this {page_count}-page PDF.")
+                            if start > end:
+                                raise ValueError(f"Page range {start}-{end} is reversed.")
                             pages.extend(range(start - 1, end))
                     if args.command == "extract" and args.reverse:
                         pages.reverse()

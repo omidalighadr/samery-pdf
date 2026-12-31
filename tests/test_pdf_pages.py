@@ -344,4 +344,16 @@ class PDFPagesTests(unittest.TestCase):
                                        "--expect-pages", expected]), status)
             self.assertEqual(out.getvalue(), "")
 
+    def test_last_can_be_the_start_of_a_range(self):
+        self.assertEqual(main(["extract", str(self.first), "last-last,last-",
+                               "-o", str(self.output)]), 0)
+        self.assertEqual(self.widths(), [300, 300])
+        self.output.unlink()
+        with redirect_stderr(StringIO()) as err:
+            self.assertEqual(main(["extract", str(self.first), "last-first",
+                                   "-o", str(self.output)]), 1)
+        self.assertIn("reversed", err.getvalue())
+        self.assertFalse(self.output.exists())
+
+
 
