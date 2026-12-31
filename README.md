@@ -216,3 +216,15 @@ range fails without saving an output.
 Save a UTF-8 string such as `first,3-5,last` into `pages.txt`, then use
 `samery-pdf extract report.pdf --pages-file pages.txt --dry-run --show-pages`.
 The same selection can be reused with other documents.
+
+### Pass a selection starting with a dash
+
+For a selection like `-2,4`, put the options first and use the argument
+separator so the selection is read as data:
+
+```sh
+samery-pdf extract report.pdf --dry-run --show-pages -- -2,4
+```
+
+This previews pages 1, 2 and 4 in that order. The input must have at least
+four pages.
