@@ -194,3 +194,9 @@ Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This C
 - [Move a misplaced cover to the front](docs/move-cover.md)
 - [Check a merge before writing](docs/merge-preview.md)
 - [Create a page-count inventory](docs/inventory.md)
+
+### Preview a merge with individual source counts
+
+`samery-pdf merge cover.pdf report.pdf --dry-run --per-file` reports
+the total and each source page count in merge order. This can help
+identify the document responsible for an unexpected total.

@@ -322,3 +322,18 @@ class PDFPagesTests(unittest.TestCase):
             {path.name for path in self.root.iterdir()},
             {"first.pdf", "second.pdf", "invalid.pdf"},
         )
+
+    def test_merge_preview_can_include_ordered_input_counts(self):
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(main(["merge", str(self.second), str(self.first),
+                                   "--dry-run", "--per-file"]), 0)
+        self.assertEqual(json.loads(out.getvalue()), {
+            "pages": 4,
+            "files": [{"path": str(self.second), "pages": 1},
+                      {"path": str(self.first), "pages": 3}],
+        })
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
+            main(["merge", str(self.first), "--per-file", "-o", str(self.output)])
+        self.assertEqual(error.exception.code, 2)
+        self.assertFalse(self.output.exists())
+

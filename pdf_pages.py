@@ -51,6 +51,8 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     merge = commands.add_parser("merge", help="Combine PDFs in the order given")
     merge.add_argument("inputs", nargs="+", type=Path)
+    merge.add_argument("--per-file", action="store_true",
+                       help="Include each input page count in a dry-run report")
     extract = commands.add_parser("extract", help="Extract pages and inclusive ranges")
     extract.add_argument("input", type=Path)
     extract.add_argument(
@@ -96,6 +98,8 @@ def main(argv=None):
             return 1
         return 0
 
+    if args.command == "merge" and args.per_file and not args.dry_run:
+        merge.error("--per-file requires --dry-run")
     if args.command == "extract" and args.show_pages and not args.dry_run:
         extract.error("--show-pages requires --dry-run")
     if args.output is None and not args.dry_run:
@@ -105,6 +109,7 @@ def main(argv=None):
     inputs = args.inputs if args.command == "merge" else [args.input]
     temporary = None
     planned = 0
+    input_counts = []
     try:
         if not args.dry_run:
             if args.output.exists() or args.output.is_symlink():
@@ -142,7 +147,10 @@ def main(argv=None):
                             pages.extend(range(start - 1, end))
                     if args.command == "extract" and args.reverse:
                         pages.reverse()
-                    planned += len(source) if pages is None else len(pages)
+                    count_for_input = len(source) if pages is None else len(pages)
+                    planned += count_for_input
+                    if args.command == "merge" and args.per_file:
+                        input_counts.append({"path": str(path), "pages": count_for_input})
                     if result is not None:
                         result.import_pages(source, pages=pages)
             if planned == 0:
@@ -151,6 +159,8 @@ def main(argv=None):
                 raise ValueError(f"Expected {args.expect_pages} output pages. Found {planned}.")
             if args.dry_run:
                 report = {"pages": planned}
+                if args.command == "merge" and args.per_file:
+                    report["files"] = input_counts
                 if args.command == "extract" and args.show_pages:
                     report["page_numbers"] = [page + 1 for page in pages]
                 print(json.dumps(report))
