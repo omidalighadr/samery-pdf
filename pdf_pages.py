@@ -58,6 +58,10 @@ def main(argv=None):
         help="one-based pages, ranges, all, odd or even, separated by commas",
     )
     extract.add_argument("--reverse", action="store_true", help="Reverse the selected page order")
+    extract.add_argument(
+        "--show-pages", action="store_true",
+        help="Include one-based source page numbers in the dry-run report",
+    )
     count = commands.add_parser("count", help="Print the number of pages in a PDF")
     count.add_argument("inputs", nargs="+", type=Path, help="sum the page counts of one or more PDFs")
     count.add_argument("--json", action="store_true", help="Print a JSON page count")
@@ -92,6 +96,8 @@ def main(argv=None):
             return 1
         return 0
 
+    if args.command == "extract" and args.show_pages and not args.dry_run:
+        extract.error("--show-pages requires --dry-run")
     if args.output is None and not args.dry_run:
         parser.error("--output is required unless --dry-run is selected")
     if args.expect_pages is not None and args.expect_pages < 1:
@@ -144,7 +150,10 @@ def main(argv=None):
             if args.expect_pages is not None and planned != args.expect_pages:
                 raise ValueError(f"Expected {args.expect_pages} output pages. Found {planned}.")
             if args.dry_run:
-                print(json.dumps({"pages": planned}))
+                report = {"pages": planned}
+                if args.command == "extract" and args.show_pages:
+                    report["page_numbers"] = [page + 1 for page in pages]
+                print(json.dumps(report))
                 return 0
             with NamedTemporaryFile(dir=args.output.parent, suffix=".pdf", delete=False) as file:
                 temporary = Path(file.name)

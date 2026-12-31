@@ -214,6 +214,39 @@ class PDFPagesTests(unittest.TestCase):
             self.assertEqual(main(["extract", str(self.first), "1,odd", "--dry-run"]), 0)
         self.assertEqual(json.loads(out.getvalue()), {"pages": 3})
 
+    def test_dry_run_can_preview_the_exact_page_order(self):
+        self.output.write_bytes(b"existing")
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(main([
+                "extract", str(self.first), "first,odd,last,2", "--reverse",
+                "--dry-run", "--show-pages", "-o", str(self.output),
+            ]), 0)
+        self.assertEqual(json.loads(out.getvalue()), {
+            "pages": 5, "page_numbers": [2, 3, 3, 1, 1],
+        })
+        self.assertEqual(self.output.read_bytes(), b"existing")
+        self.output.unlink()
+        self.assertEqual(main([
+            "extract", str(self.first), "first,odd,last,2", "--reverse",
+            "-o", str(self.output),
+        ]), 0)
+        self.assertEqual(self.widths(), [200, 300, 300, 100, 100])
+
+    def test_preview_requires_dry_run_and_rejects_invalid_selections(self):
+        with redirect_stderr(StringIO()) as err, patch("pdf_pages.PdfDocument") as pdf:
+            with self.assertRaises(SystemExit) as error:
+                main(["extract", str(self.first), "1", "--show-pages", "-o", str(self.output)])
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("--show-pages requires --dry-run", err.getvalue())
+        pdf.assert_not_called()
+        for selection, flags in (("4", []), ("1", ["--expect-pages", "2"])):
+            with self.subTest(selection=selection), redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()):
+                self.assertEqual(main([
+                    "extract", str(self.first), selection, "--dry-run", "--show-pages", *flags,
+                ]), 1)
+            self.assertEqual(out.getvalue(), "")
+        self.assertFalse(self.output.exists())
+
     def test_empty_selection_fails_without_creating_a_pdf(self):
         for flags in (["-o", str(self.output)], ["--dry-run"]):
             with self.subTest(flags=flags), redirect_stderr(StringIO()) as err, redirect_stdout(StringIO()) as out:

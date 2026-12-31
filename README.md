@@ -98,6 +98,18 @@ samery-pdf extract report.pdf odd,last --dry-run
 samery-pdf merge cover.pdf report.pdf --dry-run
 ```
 
+To check the source page numbers as well as their count, add
+`--show-pages` to an extraction dry run:
+
+```sh
+samery-pdf extract report.pdf 3,1-2,1 --reverse --dry-run --show-pages
+```
+
+For a document with at least three pages, the report is
+`{"pages": 4, "page_numbers": [1, 2, 1, 3]}`. The one-based numbers
+follow the final output order, including repetitions. Without
+`--show-pages`, a dry run continues to report only the page count.
+
 Selectors `all`, `odd` and `even` can be combined with numbered ranges.
 Each selection is evaluated independently, so repeated pages are retained.
 Reverse the resulting order with `--reverse`:
