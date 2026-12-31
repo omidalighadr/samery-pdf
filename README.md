@@ -200,3 +200,9 @@ Project idea inspired by [xeptore/qpdf](https://github.com/xeptore/qpdf). This C
 `samery-pdf merge cover.pdf report.pdf --dry-run --per-file` reports
 the total and each source page count in merge order. This can help
 identify the document responsible for an unexpected total.
+
+### Verify a page count silently
+
+Use `samery-pdf count report.pdf --expect-pages 10 --quiet` in a script
+that needs an exit status only. A mismatch still reports an error on
+standard error.

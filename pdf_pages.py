@@ -66,7 +66,9 @@ def main(argv=None):
     )
     count = commands.add_parser("count", help="Print the number of pages in a PDF")
     count.add_argument("inputs", nargs="+", type=Path, help="sum the page counts of one or more PDFs")
-    count.add_argument("--json", action="store_true", help="Print a JSON page count")
+    display = count.add_mutually_exclusive_group()
+    display.add_argument("--json", action="store_true", help="Print a JSON page count")
+    display.add_argument("--quiet", action="store_true", help="Check the count without printing it")
     count.add_argument("--per-file", action="store_true", help="Include each input count in JSON")
     count.add_argument("--expect-pages", type=int, metavar="N", help="Exit 1 if the total differs from N")
     for command in (merge, extract):
@@ -92,7 +94,8 @@ def main(argv=None):
         report = {"pages": page_count}
         if args.per_file:
             report["files"] = counts
-        print(json.dumps(report) if args.json else page_count)
+        if not args.quiet:
+            print(json.dumps(report) if args.json else page_count)
         if args.expect_pages is not None and page_count != args.expect_pages:
             print(f"Expected {args.expect_pages} pages. Found {page_count}.", file=sys.stderr)
             return 1

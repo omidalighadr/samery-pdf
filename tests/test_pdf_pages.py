@@ -337,3 +337,11 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
         self.assertFalse(self.output.exists())
 
+    def test_quiet_count_uses_exit_status_for_validation(self):
+        for expected, status in (("3", 0), ("4", 1)):
+            with self.subTest(expected=expected), redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()):
+                self.assertEqual(main(["count", str(self.first), "--quiet",
+                                       "--expect-pages", expected]), status)
+            self.assertEqual(out.getvalue(), "")
+
+
