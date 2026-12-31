@@ -210,3 +210,9 @@ standard error.
 `last-last` and `last-` both select the last page. Named endpoints
 are resolved using the input document length, so a resolved backwards
 range fails without saving an output.
+
+### Store a reusable page selection in a file
+
+Save a UTF-8 string such as `first,3-5,last` into `pages.txt`, then use
+`samery-pdf extract report.pdf --pages-file pages.txt --dry-run --show-pages`.
+The same selection can be reused with other documents.

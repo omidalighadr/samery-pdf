@@ -59,9 +59,11 @@ def main(argv=None):
     extract = commands.add_parser("extract", help="Extract pages and inclusive ranges")
     extract.add_argument("input", type=Path)
     extract.add_argument(
-        "pages", metavar="PAGES", type=page_selection,
+        "pages", nargs="?", metavar="PAGES", type=page_selection,
         help="one-based pages, ranges, all, odd or even, separated by commas",
     )
+    extract.add_argument("--pages-file", type=Path,
+                         help="Read a comma-separated UTF-8 page selection from a file")
     extract.add_argument("--reverse", action="store_true", help="Reverse the selected page order")
     extract.add_argument(
         "--show-pages", action="store_true",
@@ -104,6 +106,16 @@ def main(argv=None):
             return 1
         return 0
 
+    if args.command == "extract":
+        if (args.pages is None) == (args.pages_file is None):
+            extract.error("provide a page selection or --pages-file")
+        if args.pages_file is not None:
+            try:
+                if not args.pages_file.is_file():
+                    raise OSError("Expected a regular file")
+                args.pages = page_selection(args.pages_file.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, argparse.ArgumentTypeError):
+                extract.error("could not read a valid UTF-8 page selection from --pages-file")
     if args.command == "merge" and args.per_file and not args.dry_run:
         merge.error("--per-file requires --dry-run")
     if args.command == "extract" and args.show_pages and not args.dry_run:

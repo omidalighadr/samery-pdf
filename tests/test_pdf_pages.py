@@ -355,5 +355,20 @@ class PDFPagesTests(unittest.TestCase):
         self.assertIn("reversed", err.getvalue())
         self.assertFalse(self.output.exists())
 
+    def test_extract_can_read_a_page_selection_from_a_file(self):
+        selections = self.root / "pages.txt"
+        selections.write_text("۳،۱–۲", encoding="utf-8")
+        self.assertEqual(main(["extract", str(self.first), "--pages-file", str(selections),
+                               "-o", str(self.output)]), 0)
+        self.assertEqual(self.widths(), [300, 100, 200])
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
+            main(["extract", str(self.first), "1", "--pages-file", str(selections), "--dry-run"])
+        self.assertEqual(error.exception.code, 2)
+        selections.write_bytes(b"\xff")
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
+            main(["extract", str(self.first), "--pages-file", str(selections), "--dry-run"])
+        self.assertEqual(error.exception.code, 2)
+
+
 
 
