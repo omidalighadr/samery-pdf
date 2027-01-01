@@ -102,7 +102,9 @@ A selection outside the document, an empty result, a reversed range or an invali
 ## Development
 
 ```sh
-python -m pip install .
+python -m pip install . ruff==0.12.0
+ruff check .
+ruff format --check .
 python -m unittest discover -s tests -v
 ```
 

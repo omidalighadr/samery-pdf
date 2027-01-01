@@ -1,9 +1,9 @@
 import json
 import tempfile
 import unittest
-from pathlib import Path
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+from pathlib import Path
 from unittest.mock import patch
 
 from pypdfium2 import PdfDocument
@@ -50,10 +50,13 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual(code, 0)
         report = json.loads(output.getvalue())
         self.assertEqual(report["pages"], 4)
-        self.assertEqual(report["files"], [
-            {"path": str(self.second), "pages": 1},
-            {"path": str(self.first), "pages": 3},
-        ])
+        self.assertEqual(
+            report["files"],
+            [
+                {"path": str(self.second), "pages": 1},
+                {"path": str(self.first), "pages": 3},
+            ],
+        )
 
     def test_per_file_counts_require_json_before_opening_inputs(self):
         with patch("pdf_pages.PdfDocument") as pdf, redirect_stderr(StringIO()):
@@ -64,8 +67,14 @@ class PDFPagesTests(unittest.TestCase):
 
     def test_count_expectation_reports_observed_total_on_mismatch(self):
         for expected, code in (("3", 0), ("4", 1)):
-            with self.subTest(expected=expected), redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
-                self.assertEqual(main(["count", str(self.first), "--expect-pages", expected, "--json"]), code)
+            with (
+                self.subTest(expected=expected),
+                redirect_stdout(StringIO()) as out,
+                redirect_stderr(StringIO()) as err,
+            ):
+                self.assertEqual(
+                    main(["count", str(self.first), "--expect-pages", expected, "--json"]), code
+                )
                 self.assertEqual(json.loads(out.getvalue()), {"pages": 3})
                 self.assertEqual(bool(err.getvalue()), bool(code))
 
@@ -78,7 +87,9 @@ class PDFPagesTests(unittest.TestCase):
         self.assertIn("Could not read PDF", errors.getvalue())
 
     def test_merge_preserves_input_order(self):
-        self.assertEqual(main(["merge", str(self.second), str(self.first), "-o", str(self.output)]), 0)
+        self.assertEqual(
+            main(["merge", str(self.second), str(self.first), "-o", str(self.output)]), 0
+        )
         self.assertEqual(self.widths(), [400, 100, 200, 300])
 
     def test_merge_closes_each_source_before_opening_the_next(self):
@@ -94,7 +105,9 @@ class PDFPagesTests(unittest.TestCase):
         with patch("pdf_pages.PdfDocument") as pdf:
             pdf.new.side_effect = PdfDocument.new
             pdf.side_effect = open_source
-            self.assertEqual(main(["merge", str(self.first), str(self.second), "-o", str(self.output)]), 0)
+            self.assertEqual(
+                main(["merge", str(self.first), str(self.second), "-o", str(self.output)]), 0
+            )
         self.assertIsNone(opened[-1].raw)
         self.assertEqual(self.widths(), [100, 200, 300, 400])
 
@@ -103,7 +116,7 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual(self.widths(), [200, 300])
 
     def test_extract_rejects_zero_and_reversed_ranges_without_opening_the_pdf(self):
-        for pages in ("0", "3-1"):
+        for pages in ("0", "3-1", "last-0", "last-000"):
             with self.subTest(pages=pages), redirect_stderr(StringIO()):
                 with patch("pdf_pages.PdfDocument") as pdf, self.assertRaises(SystemExit) as error:
                     main(["extract", str(self.first), pages, "-o", str(self.output)])
@@ -179,34 +192,58 @@ class PDFPagesTests(unittest.TestCase):
         self.assertIn("Output directory does not exist", errors.getvalue())
 
     def test_extract_supports_all_odd_and_even_selectors(self):
-        for selection, expected in (("all", [100, 200, 300]), ("odd,even", [100, 300, 200]),
-                                    ("even,last", [200, 300])):
+        for selection, expected in (
+            ("all", [100, 200, 300]),
+            ("odd,even", [100, 300, 200]),
+            ("even,last", [200, 300]),
+        ):
             with self.subTest(selection=selection):
-                self.assertEqual(main(["extract", str(self.first), selection, "-o", str(self.output)]), 0)
+                self.assertEqual(
+                    main(["extract", str(self.first), selection, "-o", str(self.output)]), 0
+                )
                 self.assertEqual(self.widths(), expected)
                 self.output.unlink()
 
     def test_reverse_preserves_repetitions_in_the_selected_pages(self):
-        self.assertEqual(main(["extract", str(self.first), "1,3,1,2", "--reverse", "-o", str(self.output)]), 0)
+        self.assertEqual(
+            main(["extract", str(self.first), "1,3,1,2", "--reverse", "-o", str(self.output)]), 0
+        )
         self.assertEqual(self.widths(), [200, 100, 300, 100])
 
     def test_output_page_expectation_is_checked_before_saving(self):
-        for command in (["merge", str(self.first), str(self.second)],
-                        ["extract", str(self.first), "1,2"]):
+        for command in (
+            ["merge", str(self.first), str(self.second)],
+            ["extract", str(self.first), "1,2"],
+        ):
             with self.subTest(command=command), redirect_stderr(StringIO()) as errors:
                 self.assertEqual(main([*command, "--expect-pages", "9", "-o", str(self.output)]), 1)
                 self.assertIn("Expected 9 output pages", errors.getvalue())
                 self.assertFalse(self.output.exists())
-        self.assertEqual(main(["extract", str(self.first), "1,2", "--expect-pages", "2",
-                               "-o", str(self.output)]), 0)
+        self.assertEqual(
+            main(
+                ["extract", str(self.first), "1,2", "--expect-pages", "2", "-o", str(self.output)]
+            ),
+            0,
+        )
         self.assertEqual(self.widths(), [100, 200])
 
     def test_dry_run_counts_pages_without_creating_or_touching_an_output(self):
         self.output.write_bytes(b"existing")
         with redirect_stdout(StringIO()) as out, patch("pdf_pages.PdfDocument") as pdf:
             pdf.side_effect = PdfDocument
-            self.assertEqual(main(["merge", str(self.first), str(self.second), "--dry-run",
-                                   "-o", str(self.output)]), 0)
+            self.assertEqual(
+                main(
+                    [
+                        "merge",
+                        str(self.first),
+                        str(self.second),
+                        "--dry-run",
+                        "-o",
+                        str(self.output),
+                    ]
+                ),
+                0,
+            )
             pdf.new.assert_not_called()
         self.assertEqual(json.loads(out.getvalue()), {"pages": 4})
         self.assertEqual(self.output.read_bytes(), b"existing")
@@ -217,19 +254,43 @@ class PDFPagesTests(unittest.TestCase):
     def test_dry_run_can_preview_the_exact_page_order(self):
         self.output.write_bytes(b"existing")
         with redirect_stdout(StringIO()) as out:
-            self.assertEqual(main([
-                "extract", str(self.first), "first,odd,last,2", "--reverse",
-                "--dry-run", "--show-pages", "-o", str(self.output),
-            ]), 0)
-        self.assertEqual(json.loads(out.getvalue()), {
-            "pages": 5, "page_numbers": [2, 3, 3, 1, 1],
-        })
+            self.assertEqual(
+                main(
+                    [
+                        "extract",
+                        str(self.first),
+                        "first,odd,last,2",
+                        "--reverse",
+                        "--dry-run",
+                        "--show-pages",
+                        "-o",
+                        str(self.output),
+                    ]
+                ),
+                0,
+            )
+        self.assertEqual(
+            json.loads(out.getvalue()),
+            {
+                "pages": 5,
+                "page_numbers": [2, 3, 3, 1, 1],
+            },
+        )
         self.assertEqual(self.output.read_bytes(), b"existing")
         self.output.unlink()
-        self.assertEqual(main([
-            "extract", str(self.first), "first,odd,last,2", "--reverse",
-            "-o", str(self.output),
-        ]), 0)
+        self.assertEqual(
+            main(
+                [
+                    "extract",
+                    str(self.first),
+                    "first,odd,last,2",
+                    "--reverse",
+                    "-o",
+                    str(self.output),
+                ]
+            ),
+            0,
+        )
         self.assertEqual(self.widths(), [200, 300, 300, 100, 100])
 
     def test_preview_requires_dry_run_and_rejects_invalid_selections(self):
@@ -240,16 +301,34 @@ class PDFPagesTests(unittest.TestCase):
         self.assertIn("--show-pages requires --dry-run", err.getvalue())
         pdf.assert_not_called()
         for selection, flags in (("4", []), ("1", ["--expect-pages", "2"])):
-            with self.subTest(selection=selection), redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()):
-                self.assertEqual(main([
-                    "extract", str(self.first), selection, "--dry-run", "--show-pages", *flags,
-                ]), 1)
+            with (
+                self.subTest(selection=selection),
+                redirect_stdout(StringIO()) as out,
+                redirect_stderr(StringIO()),
+            ):
+                self.assertEqual(
+                    main(
+                        [
+                            "extract",
+                            str(self.first),
+                            selection,
+                            "--dry-run",
+                            "--show-pages",
+                            *flags,
+                        ]
+                    ),
+                    1,
+                )
             self.assertEqual(out.getvalue(), "")
         self.assertFalse(self.output.exists())
 
     def test_empty_selection_fails_without_creating_a_pdf(self):
         for flags in (["-o", str(self.output)], ["--dry-run"]):
-            with self.subTest(flags=flags), redirect_stderr(StringIO()) as err, redirect_stdout(StringIO()) as out:
+            with (
+                self.subTest(flags=flags),
+                redirect_stderr(StringIO()) as err,
+                redirect_stdout(StringIO()) as out,
+            ):
                 self.assertEqual(main(["extract", str(self.second), "even", *flags]), 1)
                 self.assertIn("selection contains no pages", err.getvalue())
                 self.assertEqual(out.getvalue(), "")
@@ -260,7 +339,11 @@ class PDFPagesTests(unittest.TestCase):
             if Path(path) in (self.first, self.second):
                 return PdfDocument(path)
             raise ValueError("could not reopen output")
-        with redirect_stderr(StringIO()) as err, patch("pdf_pages.PdfDocument", side_effect=open_pdf) as pdf:
+
+        with (
+            redirect_stderr(StringIO()) as err,
+            patch("pdf_pages.PdfDocument", side_effect=open_pdf) as pdf,
+        ):
             pdf.new.side_effect = PdfDocument.new
             self.assertEqual(main(["merge", str(self.first), "-o", str(self.output)]), 1)
         self.assertIn("could not reopen output", err.getvalue())
@@ -268,7 +351,9 @@ class PDFPagesTests(unittest.TestCase):
         self.assertEqual({path.name for path in self.root.iterdir()}, {"first.pdf", "second.pdf"})
 
     def test_extract_accepts_fullwidth_and_ideographic_punctuation(self):
-        self.assertEqual(main(["extract", str(self.first), "３，１－２、２", "-o", str(self.output)]), 0)
+        self.assertEqual(
+            main(["extract", str(self.first), "３，１－２、２", "-o", str(self.output)]), 0
+        )
         self.assertEqual(self.widths(), [300, 100, 200, 200])
 
     def test_existing_output_is_preserved(self):
@@ -286,7 +371,10 @@ class PDFPagesTests(unittest.TestCase):
         self.assertFalse(absent.exists())
 
     def test_failed_sync_leaves_no_partial_output(self):
-        with redirect_stderr(StringIO()) as error, patch("pdf_pages.os.fsync", side_effect=OSError("sync failed")):
+        with (
+            redirect_stderr(StringIO()) as error,
+            patch("pdf_pages.os.fsync", side_effect=OSError("sync failed")),
+        ):
             self.assertEqual(main(["merge", str(self.first), "-o", str(self.output)]), 1)
         self.assertIn("sync failed", error.getvalue())
         self.assertEqual({path.name for path in self.root.iterdir()}, {"first.pdf", "second.pdf"})
@@ -301,7 +389,9 @@ class PDFPagesTests(unittest.TestCase):
         with redirect_stderr(StringIO()), patch.object(Path, "hardlink_to", claim_destination):
             self.assertEqual(main(["merge", str(self.first), "-o", str(self.output)]), 1)
         self.assertEqual(self.output.read_bytes(), b"other writer")
-        self.assertEqual({path.name for path in self.root.iterdir()}, {"first.pdf", "second.pdf", "result.pdf"})
+        self.assertEqual(
+            {path.name for path in self.root.iterdir()}, {"first.pdf", "second.pdf", "result.pdf"}
+        )
 
     def test_invalid_later_input_keeps_sources_and_creates_no_output(self):
         invalid = self.root / "invalid.pdf"
@@ -325,13 +415,19 @@ class PDFPagesTests(unittest.TestCase):
 
     def test_merge_preview_can_include_ordered_input_counts(self):
         with redirect_stdout(StringIO()) as out:
-            self.assertEqual(main(["merge", str(self.second), str(self.first),
-                                   "--dry-run", "--per-file"]), 0)
-        self.assertEqual(json.loads(out.getvalue()), {
-            "pages": 4,
-            "files": [{"path": str(self.second), "pages": 1},
-                      {"path": str(self.first), "pages": 3}],
-        })
+            self.assertEqual(
+                main(["merge", str(self.second), str(self.first), "--dry-run", "--per-file"]), 0
+            )
+        self.assertEqual(
+            json.loads(out.getvalue()),
+            {
+                "pages": 4,
+                "files": [
+                    {"path": str(self.second), "pages": 1},
+                    {"path": str(self.first), "pages": 3},
+                ],
+            },
+        )
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
             main(["merge", str(self.first), "--per-file", "-o", str(self.output)])
         self.assertEqual(error.exception.code, 2)
@@ -339,27 +435,45 @@ class PDFPagesTests(unittest.TestCase):
 
     def test_quiet_count_uses_exit_status_for_validation(self):
         for expected, status in (("3", 0), ("4", 1)):
-            with self.subTest(expected=expected), redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()):
-                self.assertEqual(main(["count", str(self.first), "--quiet",
-                                       "--expect-pages", expected]), status)
+            with (
+                self.subTest(expected=expected),
+                redirect_stdout(StringIO()) as out,
+                redirect_stderr(StringIO()),
+            ):
+                self.assertEqual(
+                    main(["count", str(self.first), "--quiet", "--expect-pages", expected]), status
+                )
             self.assertEqual(out.getvalue(), "")
 
     def test_last_can_be_the_start_of_a_range(self):
-        self.assertEqual(main(["extract", str(self.first), "last-last,last-",
-                               "-o", str(self.output)]), 0)
+        self.assertEqual(
+            main(["extract", str(self.first), "last-last,last-", "-o", str(self.output)]), 0
+        )
         self.assertEqual(self.widths(), [300, 300])
         self.output.unlink()
         with redirect_stderr(StringIO()) as err:
-            self.assertEqual(main(["extract", str(self.first), "last-first",
-                                   "-o", str(self.output)]), 1)
+            self.assertEqual(
+                main(["extract", str(self.first), "last-first", "-o", str(self.output)]), 1
+            )
         self.assertIn("reversed", err.getvalue())
         self.assertFalse(self.output.exists())
 
     def test_extract_can_read_a_page_selection_from_a_file(self):
         selections = self.root / "pages.txt"
         selections.write_text("۳،۱–۲", encoding="utf-8")
-        self.assertEqual(main(["extract", str(self.first), "--pages-file", str(selections),
-                               "-o", str(self.output)]), 0)
+        self.assertEqual(
+            main(
+                [
+                    "extract",
+                    str(self.first),
+                    "--pages-file",
+                    str(selections),
+                    "-o",
+                    str(self.output),
+                ]
+            ),
+            0,
+        )
         self.assertEqual(self.widths(), [300, 100, 200])
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
             main(["extract", str(self.first), "1", "--pages-file", str(selections), "--dry-run"])
@@ -368,7 +482,3 @@ class PDFPagesTests(unittest.TestCase):
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
             main(["extract", str(self.first), "--pages-file", str(selections), "--dry-run"])
         self.assertEqual(error.exception.code, 2)
-
-
-
-
